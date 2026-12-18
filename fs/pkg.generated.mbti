@@ -10,6 +10,7 @@ pub fn atime(StringView, follow_symlink? : Bool) -> Timestamp raise IOError
 
 pub fn create(StringView, allow_existing? : Bool, permission? : Int32, sync? : SyncMode) -> File raise
 
+#deprecated
 pub fn create_dir(String) -> Unit raise IOError
 
 pub fn ctime(StringView, follow_symlink? : Bool) -> Timestamp raise IOError
@@ -23,6 +24,8 @@ pub fn is_dir(String) -> Bool raise IOError
 pub fn is_file(String) -> Bool raise IOError
 
 pub fn kind(StringView, follow_symlink? : Bool) -> FileKind raise IOError
+
+pub fn mkdir(StringView, permission? : Int32, recursive? : Bool, allow_existing? : Bool) -> Unit raise
 
 pub fn mtime(StringView, follow_symlink? : Bool) -> Timestamp raise IOError
 
