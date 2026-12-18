@@ -15,7 +15,7 @@
 ///|
 test "path metadata queries" {
   let dir = file_test_path()
-  @fs.create_dir(dir)
+  @fs.mkdir(dir)
   defer @fs.remove_dir(dir)
   let path = dir + "/月🌙"
   @fs.write_bytes_to_file(path, b"")

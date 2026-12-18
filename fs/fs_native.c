@@ -20,7 +20,6 @@ extern "C" {
 #include <stdint.h>
 #include <stdio.h>
 #include <string.h>
-#include <sys/stat.h>
 #include <wchar.h>
 
 #ifdef _WIN32
@@ -78,15 +77,6 @@ moonbitlang_x_fs_remove_file_ffi(moonbitlang_x_os_string_t path) {
   return _wremove((const wchar_t *)path);
 #else
   return remove((const char *)path);
-#endif
-}
-
-MOONBIT_FFI_EXPORT int
-moonbitlang_x_fs_create_dir_ffi(moonbitlang_x_os_string_t path) {
-#ifdef _WIN32
-  return _wmkdir((const wchar_t *)path);
-#else
-  return mkdir((const char *)path, 0777);
 #endif
 }
 

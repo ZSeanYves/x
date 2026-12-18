@@ -251,13 +251,24 @@ fn read_dir_internal(path : String) -> ArrayView[String] raise IOError {
 }
 
 ///|
-#borrow(path)
-extern "C" fn create_dir_ffi(path : OsString) -> Int32 = "moonbitlang_x_fs_create_dir_ffi"
+#owned(path)
+extern "C" fn make_mkdir_job(path : OsString, permission : Int32) -> FileJob = "moonbit_rt_make_mkdir_job"
 
 ///|
-fn create_dir_internal(path : String) -> Unit raise IOError {
-  guard create_dir_ffi(OsString::from_string(path)) == 0 else {
-    raise IOError(get_error_message())
+fn mkdir_one(path : String, permission : Int32) -> Unit raise {
+  let job = make_mkdir_job(OsString::from_string(path), permission)
+  let error = job.run_and_free()
+  guard error == 0 else {
+    raise @os_error.from_errno(error, context="mkdir \{path}")
+  }
+}
+
+///|
+/// Creates a single directory and fails if the path already exists.
+#deprecated("Use `mkdir(path, permission=0o777)` instead.")
+pub fn create_dir(path : String) -> Unit raise IOError {
+  mkdir_one(path, 0o777) catch {
+    err => raise IOError(err.to_string())
   }
 }
 

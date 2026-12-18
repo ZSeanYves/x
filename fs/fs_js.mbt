@@ -159,28 +159,33 @@ fn read_dir_internal(path : String) -> ArrayView[String] raise IOError {
 
 ///|
 #module("node:fs")
-extern "js" fn create_dir_sync(path : String, options : FsOptions) -> Unit = "mkdirSync"
+extern "js" fn mkdir_sync(path : String, options : FsOptions) -> Unit = "mkdirSync"
 
 ///|
-extern "js" fn create_dir_ffi(
-  create_dir : (String, FsOptions) -> Unit,
+extern "js" fn node_mkdir(
+  mkdir : (String, FsOptions) -> Unit,
   path : String,
-) -> FsUnitResult =
-  #| function(createDir, path) {
-  #|  try {
-  #|    createDir(path, { recursive: true });
-  #|    return { ok: true, content: "" };
-  #|  } catch (error) {
-  #|    return { ok: false, content: error.message };
-  #|  }
+  permission : Int32,
+  recursive : Bool,
+) -> FileJsResult =
+  #| (mkdir, path, mode, recursive) => {
+  #|   try {
+  #|     mkdir(path, { mode, recursive });
+  #|     return { ok: true };
+  #|   } catch (error) {
+  #|     return { ok: false, errno: error.errno, context: "mkdir " + path, error: error.message };
+  #|   }
   #| }
 
 ///|
+fn mkdir_one(path : String, permission : Int32) -> Unit raise {
+  node_mkdir(mkdir_sync, path, permission, false).check()
+}
+
+///|
 fn create_dir_internal(path : String) -> Unit raise IOError {
-  let res = create_dir_ffi(create_dir_sync, path)
-  if !res.is_ok() {
-    raise IOError(res.error_message())
-  }
+  let result = node_mkdir(mkdir_sync, path, 0o777, true)
+  guard result.is_ok() else { raise IOError(result.message()) }
 }
 
 ///|

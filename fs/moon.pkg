@@ -6,6 +6,7 @@ import {
 import {
   "moonbitlang/core/async/os_error",
   "moonbitlang/core/async/io",
+  "moonbitlang/core/path",
 }
 
 import {
@@ -18,6 +19,8 @@ options(
   "allow-experimental-packages": true,
   "native-stub": [ "fs_native.c", "file_native.c" ],
   targets: {
+    "mkdir.mbt": [ "native", "wasm", "js" ],
+    "mkdir_test.mbt": [ "native", "wasm", "js" ],
     "file.mbt": [ "native", "wasm", "js" ],
     "file_read.mbt": [ "native", "wasm", "js" ],
     "file_native.mbt": [ "native" ],

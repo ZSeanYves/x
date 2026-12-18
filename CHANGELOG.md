@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+### Added
+
+- `@fs.mkdir` creates directories on Native, Wasm, and Node.js. Use
+  `recursive=true` to create missing parents and `allow_existing=true` to
+  accept an existing directory. The default Unix permission is `0o755`.
+
 ### Changed
 
 - `@fs.is_file` and `@fs.is_dir` now include the path in more lookup errors.
@@ -12,6 +18,13 @@
 
 - Native `@fs` uses runtime jobs for synchronous file opens, reads, writes, and
   flushes. On Windows, reads from a broken pipe now report EOF. (#424)
+
+### Deprecated
+
+- `@fs.create_dir` is deprecated on Native, Wasm, and Node.js. To keep its
+  creation defaults, use `@fs.mkdir(path, permission=0o777)` on Native and add
+  `recursive=true, allow_existing=true` on Wasm and Node.js. On Wasm, `mkdir`
+  needs read access to verify an existing directory. Wasm-GC keeps `create_dir`.
 
 ### Fixed
 

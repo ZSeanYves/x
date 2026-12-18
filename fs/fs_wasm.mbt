@@ -230,6 +230,8 @@ fn path_exists_internal(path : String) -> Bool {
 }
 
 ///|
+// The legacy host call accepts existing directories even under a write-only
+// moonrun policy. A mkdir job followed by a metadata lookup needs read access.
 fn create_dir_ffi(path : XExternString) -> Int32 = "__moonbit_fs_unstable" "create_dir_new"
 
 ///|

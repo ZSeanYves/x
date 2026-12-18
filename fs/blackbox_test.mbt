@@ -13,6 +13,18 @@
 // limitations under the License.
 
 ///|
+#cfg(target="wasm-gc")
+fn create_test_dir(path : String) -> Unit raise {
+  @fs.create_dir(path)
+}
+
+///|
+#cfg(not(target="wasm-gc"))
+fn create_test_dir(path : String) -> Unit raise {
+  @fs.mkdir(path)
+}
+
+///|
 test "write_and_read" {
   let dir = "tmp_fs_write_and_read"
   if @fs.path_exists(dir) {
@@ -26,7 +38,7 @@ test "write_and_read" {
       _ => ()
     }
   }
-  @fs.create_dir(dir)
+  create_test_dir(dir)
   let path_1 = "\{dir}/test_1.txt"
   let path_2 = "\{dir}/test_2.txt"
   let content_1 = "Hello, World"
@@ -40,6 +52,7 @@ test "write_and_read" {
   @fs.remove_file(path_1)
   @fs.remove_file(path_2)
   @fs.remove_dir(dir)
+  assert_false(@fs.path_exists(dir))
 }
 
 ///|
@@ -64,10 +77,10 @@ test "read_dir" {
       _ => ()
     }
   }
-  @fs.create_dir(dir)
+  create_test_dir(dir)
   debug_inspect(read_dir(dir), content="<ArrayView: []>")
-  @fs.create_dir("\{dir}/.hidden_dir")
-  @fs.create_dir("\{dir}/example_dir")
+  create_test_dir("\{dir}/.hidden_dir")
+  create_test_dir("\{dir}/example_dir")
   let file_a = "\{dir}/file_a.txt"
   let file_b = "\{dir}/file_b.txt"
   @fs.write_string_to_file(file_a, "a")
@@ -133,18 +146,31 @@ test "Wasm path queries replace an unpaired surrogate" {
 }
 
 ///|
-test "create_dir_and_remove_dir" {
-  let dir = "tmp_fs_create_dir"
-  if @fs.path_exists(dir) {
-    @fs.remove_dir(dir) catch {
-      _ => ()
-    }
-  }
+#cfg(target="native")
+#warnings("-deprecated")
+test "legacy Native create_dir only creates a new leaf" {
+  let dir = file_test_path()
+  @test.assert_raise(() => @fs.create_dir(dir + "/missing"))
   assert_false(@fs.path_exists(dir))
   @fs.create_dir(dir)
+  defer @fs.remove_dir(dir)
+  @test.assert_raise(() => @fs.create_dir(dir))
   assert_true(@fs.path_exists(dir))
   assert_true(@fs.is_dir(dir))
   assert_false(@fs.is_file(dir))
-  @fs.remove_dir(dir)
-  assert_false(@fs.path_exists(dir))
+}
+
+///|
+#cfg(not(target="native"))
+#warnings("-deprecated")
+test "legacy create_dir creates parents and accepts existing directories" {
+  let dir = file_test_path()
+  let child = dir + "/child"
+  @fs.create_dir(child)
+  defer @fs.remove_dir(dir)
+  defer @fs.remove_dir(child)
+  @fs.create_dir(child)
+  assert_true(@fs.path_exists(child))
+  assert_true(@fs.is_dir(child))
+  assert_false(@fs.is_file(child))
 }

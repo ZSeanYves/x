@@ -196,6 +196,32 @@ fn file_error(error : Int32, operation : String) -> IOError {
 }
 
 ///|
+#unsafe_skip_stub_check
+#borrow(path)
+fn make_mkdir_job(
+  path : String,
+  path_len : Int32,
+  permission : Int32,
+) -> FileJob = "moonbitlang/async" "thread_pool/make_mkdir_job"
+
+///|
+fn mkdir_one(path : String, permission : Int32) -> Unit raise {
+  for ;; {
+    let job = make_mkdir_job(path, path.length(), permission)
+    defer job.free()
+    job.run()
+    let error = job.err()
+    if file_host_is_unix && error == UNIX_EINTR {
+      continue
+    }
+    guard error == 0 else {
+      raise @os_error.from_errno(error, context="mkdir \{path}")
+    }
+    break
+  }
+}
+
+///|
 fn open_handle(path : String, writing : Bool) -> FileHandle raise IOError {
   for ;; {
     let job = make_open_job(

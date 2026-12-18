@@ -27,7 +27,7 @@ test "failed native directory reads do not leak descriptors" {
 #cfg(any(target="native", target="wasm"))
 test "whole-file errors retain operation path and OS explanation" {
   let path = file_test_path()
-  @fs.create_dir(path)
+  @fs.mkdir(path)
   defer @fs.remove_dir(path)
   for
     (operation, run) in [

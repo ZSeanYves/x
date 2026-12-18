@@ -107,13 +107,8 @@ pub fn read_dir(path : String) -> ArrayView[String] raise IOError {
 }
 
 ///|
-/// Creates a directory at the specified path.
-/// Note: nested directories are not supported for native backend
-///
-/// # Parameters
-///
-/// - `path` : The path where the directory should be created.
-/// - `mode~` : The mode of the directory. Default is `777`.
+/// Creates missing parents and accepts an existing directory.
+#cfg(target="wasm-gc")
 pub fn create_dir(path : String) -> Unit raise IOError {
   create_dir_internal(path)
 }
