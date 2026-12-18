@@ -2,6 +2,50 @@
 
 ## [Unreleased]
 
+### Changed
+
+- Native `@fs` uses runtime jobs for synchronous file opens, reads, writes, and
+  flushes. On Windows, reads from a broken pipe now report EOF. (#424)
+
+### Fixed
+
+- Decimal, Rational, UUID, and time packages build without comparison
+  deprecation warnings on current MoonBit toolchains. (#426)
+
+- JSON5 strings now discard escaped line terminators, including CRLF, as line
+  continuations. (#379)
+
+- `@uuid.UUID::as_version` now keeps only the low four bits of an `Unknown`
+  version, so out-of-range values no longer overwrite neighbouring bits of the
+  UUID. (#369)
+
+- `@time.PlainTime::add_hours` wraps negative hours across midnight instead of
+  raising `Invalid time`. (#371)
+
+## [0.5.9] - 2026-11-23
+
+### Added
+
+- Query file kind, size, timestamps, and identity by path on Native, Wasm,
+  and Node.js. (#373)
+
+- Open files expose their kind, timestamps, and identity through the file handle. (#375)
+
+- Node.js support for the synchronous `@fs.File` APIs, including positional I/O,
+  append mode, file synchronization, and core `OsError` classification and
+  diagnostics. These APIs require Node.js 20.16+ on the 20.x release line,
+  or Node.js 22.3+. (#366)
+
+### Fixed
+
+- JWT encoding and decoding enforce the 1024-level JSON nesting limit for
+  headers and claims across MoonBit toolchain versions. (#376)
+
+- Unused Node.js file APIs no longer initialize a module loader when removed by
+  JavaScript bundlers. (#366)
+
+## [0.5.8] - 2026-11-20
+
 ### Added
 
 - Node.js support for the synchronous `@fs.File` APIs, including positional I/O,
@@ -467,3 +511,7 @@
 [0.5.6]: https://github.com/moonbitlang/x/pull/347
 
 [0.5.7]: https://github.com/moonbitlang/x/pull/356
+
+[0.5.8]: https://github.com/moonbitlang/x/pull/372
+
+[0.5.9]: https://github.com/moonbitlang/x/pull/377

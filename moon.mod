@@ -1,6 +1,6 @@
 name = "moonbitlang/x"
 
-version = "0.5.8"
+version = "0.5.10"
 
 readme = "README.md"
 

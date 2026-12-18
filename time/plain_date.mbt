@@ -205,20 +205,10 @@ pub fn PlainDate::day(self : PlainDate) -> Int32 {
 ///|
 /// Returns the weekday.
 pub fn PlainDate::weekday(self : PlainDate) -> Weekday {
-  // Zeller's congruence
-  // https://en.wikipedia.org/wiki/Zeller%27s_congruence
-  let mut y = self.year
-  let mut m = self.month
-  let q = self.day
-  if m < 3 {
-    m += 12
-    y -= 1
-  }
-  let k = y % 100
-  let j = y / 100
-  let h = (q + 13 * (m + 1) / 5 + k + k / 4 + j / 4 + 5 * j) % 7
-  let week_day = (h + 5) % 7 + 1
-  Weekday::new(week_day).unwrap()
+  // Unix day 0, 1970-01-01, was a Thursday (weekday 4). The remainder can be
+  // negative before the epoch, so normalize it into 0..6 before adding one.
+  let week_day = ((self.to_unix_day() + 3L) % 7L + 7L) % 7L + 1L
+  Weekday::new(week_day.to_int()).unwrap()
 }
 
 ///|
@@ -270,8 +260,7 @@ pub fn PlainDate::with_year(
     return self
   }
   if validate_year(year) {
-    let new_date = create_from_valid(year, self.month, self.day)
-    new_date
+    create_from_valid(year, self.month, self.day)
   } else {
     fail(invalid_date_err)
   }
@@ -287,8 +276,7 @@ pub fn PlainDate::with_month(
     return self
   }
   if validate_month(month) {
-    let new_date = create_from_valid(self.year, month, self.day)
-    new_date
+    create_from_valid(self.year, month, self.day)
   } else {
     fail(invalid_date_err)
   }
@@ -304,8 +292,7 @@ pub fn PlainDate::with_day(
     return self
   }
   if validate_day(self.year, self.month, day) {
-    let new_date = create_from_valid(self.year, self.month, day)
-    new_date
+    create_from_valid(self.year, self.month, day)
   } else {
     fail(invalid_date_err)
   }
@@ -334,8 +321,7 @@ pub fn PlainDate::add_years(
   }
   let new_year = checked_add_int64(self.year.to_int64(), years).to_int()
   if validate_year(new_year) {
-    let new_date = create_from_valid(new_year, self.month, self.day)
-    new_date
+    create_from_valid(new_year, self.month, self.day)
   } else {
     fail(invalid_date_err)
   }
@@ -399,9 +385,7 @@ pub fn PlainDate::add_period(
   self : PlainDate,
   period : Period,
 ) -> PlainDate raise Error {
-  let mut d = self
-  d = d.add_months(period.to_total_months()).add_days(period.days().to_int64())
-  d
+  self.add_months(period.to_total_months()).add_days(period.days().to_int64())
 }
 
 ///|
@@ -465,12 +449,8 @@ let days_zero_year_to_unix_epoch : Int64 = 5L * days_per_400_years -
 
 ///|
 fn create_from_valid(year : Int32, month : Int32, day : Int32) -> PlainDate {
-  let mut d = day
   let max_day = calc_days_in_month(year, month)
-  if d > max_day {
-    d = max_day
-  }
-  { year, month, day: d, }
+  { year, month, day: day.min(max_day), }
 }
 
 ///|
@@ -621,7 +601,13 @@ pub extend PlainDate with Eq::{not_equal, equal}
 
 ///|
 #deprecated
-pub extend PlainDate with Compare::{op_lt, op_le, op_ge, compare, op_gt}
+pub extend PlainDate with Compare::{
+  compare,
+  lt as op_lt,
+  le as op_le,
+  ge as op_ge,
+  gt as op_gt,
+}
 
 ///|
 #deprecated

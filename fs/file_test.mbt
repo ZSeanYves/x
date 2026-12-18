@@ -53,7 +53,7 @@ test "whole file helpers and byte views" {
 ///|
 test "path views Unicode names and sync modes" {
   let owned_path = file_test_path() + "_月🌙"
-  let wrapped = "__" + owned_path + "__"
+  let wrapped = "__\{owned_path}__"
   let path = wrapped[2:wrapped.length() - 2]
   defer (@fs.remove_file(owned_path) catch { _ => () })
   for sync in [@fs.SyncMode::NoSync, Data, Full] {
@@ -204,6 +204,7 @@ test "bounds access checks EOF and closure aliases" {
   })
   @test.assert_raise(() => shared.write(b""))
   @test.assert_raise(() => ignore(shared.size()))
+  @test.assert_raise(() => ignore(shared.identity()))
   @test.assert_raise(() => shared.sync())
   let reader = @fs.open(path, mode=ReadOnly)
   defer reader.close()
